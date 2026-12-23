@@ -10,7 +10,7 @@ from sklearn.preprocessing import StandardScaler
 
 from src.data.datamodule import TabularDataModule
 from src.data.dataset import TabularDataset
-from src.data.transforms import validate_tabular_arrays
+from src.data.validation import validate_tabular_arrays
 
 
 def test_dataset_len_and_item_regression():

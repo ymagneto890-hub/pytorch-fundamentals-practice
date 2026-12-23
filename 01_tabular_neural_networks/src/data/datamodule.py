@@ -17,7 +17,7 @@ from torch.utils.data import DataLoader, Dataset, random_split
 
 from sklearn.preprocessing import StandardScaler
 from .dataset import TabularDataset
-from .transforms import validate_tabular_arrays
+from .validation import validate_tabular_arrays
 
 
 class TabularDataModule:
