@@ -26,8 +26,8 @@ from src.utils.inspector import count_parameters, inspect_layer_shapes
 from src.utils.seed import set_seed
 
 
-def build_model(model_cfg: dict, in_features: int) -> torch.nn.Module:
-    """TODO: Instanciar SingleNeuronModel o FlexibleMLP según model_cfg['type']."""
+def build_model(cfg: dict, in_features: int) -> torch.nn.Module:
+    """TODO: Instanciar SingleNeuronModel o FlexibleMLP según cfg['model']."""
     raise NotImplementedError("Completa build_model() en main.py")
 
 
