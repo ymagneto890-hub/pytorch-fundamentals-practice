@@ -11,7 +11,7 @@ import os
 import torch
 import yaml
 
-from src.data.datamodule import TabularDataModule
+from src.data.datamodule import DataModule
 from src.evaluation.metrics import (
     calculate_classification_metrics,
     calculate_regression_metrics,
@@ -39,7 +39,7 @@ def main() -> None:
     # TODO:
     # 1. Leer YAML con yaml.safe_load
     # 2. Fijar semilla (set_seed) y obtener device (get_device)
-    # 3. Cargar datos con TabularDataModule.from_csv(...) y obtener DataLoaders
+    # 3. Cargar datos con DataModule.from_csv(...) y obtener DataLoaders
     # 4. Construir el modelo con build_model(...) e inspeccionarlo con count_parameters / inspect_layer_shapes
     # 5. Instanciar loss, optimizer y Trainer; entrenar con trainer.fit(...)
     # 6. Evaluar en test_loader, imprimir métricas y guardar gráficas en results/figures/

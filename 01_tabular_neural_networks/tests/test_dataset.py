@@ -8,7 +8,7 @@ import torch
 
 from sklearn.preprocessing import StandardScaler
 
-from src.data.datamodule import TabularDataModule
+from src.data.datamodule import DataModule
 from src.data.dataset import CustomDataset
 from src.data.validation import validate_tabular_arrays
 
@@ -63,7 +63,7 @@ def test_datamodule_splits_and_no_data_leakage():
     X = rng.normal(loc=50.0, scale=10.0, size=(100, 4)).astype(np.float32)
     y = rng.normal(size=100).astype(np.float32)
 
-    dm = TabularDataModule(X, y, train_ratio=0.7, val_ratio=0.15, test_ratio=0.15, batch_size=16, seed=42)
+    dm = DataModule(X, y, train_ratio=0.7, val_ratio=0.15, test_ratio=0.15, batch_size=16, seed=42)
     train_loader, val_loader, test_loader = dm.get_dataloaders()
 
     assert len(dm.train_dataset) == 70

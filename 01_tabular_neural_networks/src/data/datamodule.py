@@ -20,7 +20,7 @@ from .dataset import CustomDataset
 from .validation import validate_tabular_arrays
 
 
-class TabularDataModule:
+class DataModule:
     def __init__(
         self,
         X: np.ndarray,
@@ -65,7 +65,7 @@ class TabularDataModule:
         batch_size: int = 64,
         seed: int = 42,
         normalize: bool = True,
-    ) -> "TabularDataModule":
+    ) -> "DataModule":
         df = pd.read_csv(csv_path)
         if target_column not in df.columns:
             raise ValueError(f"Columna objetivo '{target_column}' no encontrada en {csv_path}.")
@@ -98,7 +98,7 @@ class TabularDataModule:
            - fit_transform SOLO en X_train, y transform en X_val y X_test.
         5. Guardar self.train_dataset, self.val_dataset y self.test_dataset como CustomDataset.
         """
-        raise NotImplementedError("Completa TabularDataModule.setup() en src/data/datamodule.py")
+        raise NotImplementedError("Completa DataModule.setup() en src/data/datamodule.py")
 
     def get_dataloaders(self) -> Tuple[DataLoader, DataLoader, DataLoader]:
         """
@@ -107,7 +107,5 @@ class TabularDataModule:
         2. Crear DataLoaders con batch_size=self.batch_size y shuffle=True SOLO para train.
         3. Retornar (train_loader, val_loader, test_loader).
         """
-        raise NotImplementedError("Completa TabularDataModule.get_dataloaders()")
+        raise NotImplementedError("Completa DataModule.get_dataloaders()")
 
-
-DataModule = TabularDataModule
