@@ -18,14 +18,23 @@ ArrayLike = Union[np.ndarray, torch.Tensor]
 
 def validate_tabular_arrays(X: np.ndarray, y: Optional[np.ndarray] = None) -> None:
     """
-    Valida que X (y opcionalmente y) tengan dimensiones correctas y no contengan NaN/Inf.
-
-    TODO:
-    1. Comprobar que X.ndim == 2 y X.shape[0] > 0 (si no, lanzar ValueError).
-    2. Comprobar que np.isfinite(X).all() sea True (si no, lanzar ValueError indicando 'NaN').
-    3. Si y is not None: comprobar len(y) == len(X) y np.isfinite(y).all().
+    Verifica que X sea 2D, no esté vacía y no contenga NaN/Inf.
+    Si se pasa y, comprueba que tenga el mismo número de elementos que X y tampoco contenga NaN/Inf.
     """
-    raise NotImplementedError("Completa validate_tabular_arrays() en src/data/transforms.py")
+    if X.ndim != 2:
+        raise ValueError(f"Se esperaba X con 2 dimensiones (N, features), recibido shape={X.shape}.")
+    if X.shape[0] == 0 or X.shape[1] == 0:
+        raise ValueError(f"El conjunto de datos X está vacío (shape={X.shape}).")
+    if not np.isfinite(X).all():
+        n_bad = int(np.size(X) - np.isfinite(X).sum())
+        raise ValueError(f"Se detectaron {n_bad} valores NaN o Inf en X. Límpialos antes de entrenar.")
+
+    if y is not None:
+        if len(y) != len(X):
+            raise ValueError(f"Desajuste de muestras: len(X)={len(X)} != len(y)={len(y)}.")
+        if not np.isfinite(y).all():
+            n_bad = int(np.size(y) - np.isfinite(y).sum())
+            raise ValueError(f"Se detectaron {n_bad} valores NaN o Inf en y.")
 
 
 class DataNormalizer:
