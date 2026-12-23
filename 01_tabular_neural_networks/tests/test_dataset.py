@@ -9,7 +9,7 @@ import torch
 from sklearn.preprocessing import StandardScaler
 
 from src.data.datamodule import TabularDataModule
-from src.data.dataset import TabularDataset
+from src.data.dataset import CustomDataset
 from src.data.validation import validate_tabular_arrays
 
 
@@ -17,7 +17,7 @@ def test_dataset_len_and_item_regression():
     X = np.random.randn(20, 5).astype(np.float32)
     y = np.random.randn(20).astype(np.float32)
 
-    ds = TabularDataset(X, y, task="regression")
+    ds = CustomDataset(X, y, task="regression")
     assert len(ds) == 20
 
     x0, y0 = ds[0]
@@ -32,7 +32,7 @@ def test_dataset_multiclass_target_dtype():
     X = np.random.randn(10, 4).astype(np.float32)
     y = np.array([0, 1, 2, 0, 1, 2, 0, 1, 2, 0])
 
-    ds = TabularDataset(X, y, task="multiclass_classification")
+    ds = CustomDataset(X, y, task="multiclass_classification")
     _, y0 = ds[0]
     assert y0.dtype == torch.long
     assert y0.ndim == 0

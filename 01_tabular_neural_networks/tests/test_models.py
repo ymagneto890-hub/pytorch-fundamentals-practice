@@ -7,7 +7,7 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
-from src.data.dataset import TabularDataset
+from src.data.dataset import CustomDataset
 from src.models.blocks import LinearBlock
 from src.models.mlp import FlexibleMLP
 from src.models.single_neuron import SingleNeuronModel
@@ -56,7 +56,7 @@ def test_trainer_smoke_fit_and_checkpoint(tmp_path):
     X = np.random.randn(64, 4).astype(np.float32)
     y = (2.0 * X[:, 0] - 1.5 * X[:, 1] + 0.5).astype(np.float32)
 
-    ds = TabularDataset(X, y, task="regression")
+    ds = CustomDataset(X, y, task="regression")
     loader = DataLoader(ds, batch_size=16, shuffle=True)
 
     model = FlexibleMLP(in_features=4, hidden_dims=[16], out_features=1)

@@ -14,7 +14,7 @@ import torch
 from torch.utils.data import Dataset
 
 
-class TabularDataset(Dataset):
+class CustomDataset(Dataset):
     """
     Dataset de PyTorch para datos tabulares (regresión o clasificación).
     """
@@ -36,11 +36,11 @@ class TabularDataset(Dataset):
            - Si task == 'multiclass_classification': dtype=torch.long y shape (N,) usando .view(-1).
            - En otro caso (regresión / clasificación binaria): dtype=torch.float32 y shape (N, 1) usando .view(-1, 1).
         """
-        raise NotImplementedError("Completa TabularDataset.__init__() en src/data/dataset.py")
+        raise NotImplementedError("Completa CustomDataset.__init__() en src/data/dataset.py")
 
     def __len__(self) -> int:
         """TODO: retornar el número total de muestras."""
-        raise NotImplementedError("Completa TabularDataset.__len__()")
+        raise NotImplementedError("Completa CustomDataset.__len__()")
 
     def __getitem__(self, idx: int) -> Union[torch.Tensor, Tuple[torch.Tensor, torch.Tensor]]:
         """
@@ -50,7 +50,5 @@ class TabularDataset(Dataset):
         - Si self.targets is None: retornar x
         - En otro caso: retornar (x, self.targets[idx])
         """
-        raise NotImplementedError("Completa TabularDataset.__getitem__()")
+        raise NotImplementedError("Completa CustomDataset.__getitem__()")
 
-
-CustomDataset = TabularDataset

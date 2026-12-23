@@ -16,7 +16,7 @@ import torch
 from torch.utils.data import DataLoader, Dataset, random_split
 
 from sklearn.preprocessing import StandardScaler
-from .dataset import TabularDataset
+from .dataset import CustomDataset
 from .validation import validate_tabular_arrays
 
 
@@ -96,7 +96,7 @@ class TabularDataModule:
         4. Si self.normalize es True:
            - Instanciar self.scaler = StandardScaler()
            - fit_transform SOLO en X_train, y transform en X_val y X_test.
-        5. Guardar self.train_dataset, self.val_dataset y self.test_dataset como TabularDataset.
+        5. Guardar self.train_dataset, self.val_dataset y self.test_dataset como CustomDataset.
         """
         raise NotImplementedError("Completa TabularDataModule.setup() en src/data/datamodule.py")
 
