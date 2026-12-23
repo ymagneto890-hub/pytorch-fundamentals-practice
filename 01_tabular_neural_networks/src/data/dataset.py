@@ -1,13 +1,4 @@
-"""
-EJERCICIO 2 — Dataset tabular personalizado para PyTorch (Semana 3).
-
-DÓNDE CONSULTAR EN EL CURSO:
-- PyTorch-Fundamentals/Week3/Labs/Assignment/C1M3_Assignment.ipynb -> Exercise 1: PlantsDataset
-"""
-
-from __future__ import annotations
-
-from typing import Any, Callable, Optional, Tuple, Union
+"""Dataset tabular para PyTorch (Semana 3)."""
 
 import numpy as np
 import torch
@@ -16,39 +7,25 @@ from torch.utils.data import Dataset
 
 class CustomDataset(Dataset):
     """
-    Dataset de PyTorch para datos tabulares (regresión o clasificación).
+    Envuelve arrays tabulares en un Dataset de PyTorch respondiendo 3 preguntas:
+    1. __init__: ¿cómo convierto X e y a tensores con el dtype y shape correctos según la tarea?
+    2. __len__: ¿cuántas muestras hay?
+    3. __getitem__: ¿cómo accedo a la muestra `idx`?
     """
+    def __init__(self, features, targets=None, task="regression"):
+        self.features = torch.as_tensor(np.asarray(features), dtype=torch.float32)
 
-    def __init__(
-        self,
-        features: Any,
-        targets: Optional[Any] = None,
-        task: str = "regression",
-        transform: Optional[Callable[[torch.Tensor], torch.Tensor]] = None,
-    ) -> None:
-        """
-        TODO:
-        1. Convertir `features` a tensor torch.float32 (validar que sea 2D).
-        2. Guardar self.task y self.transform.
-        3. Si targets is None -> self.targets = None.
-           Si no:
-           - Validar que len(targets) == len(self.features).
-           - Si task == 'multiclass_classification': dtype=torch.long y shape (N,) usando .view(-1).
-           - En otro caso (regresión / clasificación binaria): dtype=torch.float32 y shape (N, 1) usando .view(-1, 1).
-        """
-        raise NotImplementedError("Completa CustomDataset.__init__() en src/data/dataset.py")
+        if targets is None:
+            self.targets = None
+        elif task == "multiclass_classification":
+            self.targets = torch.as_tensor(np.asarray(targets), dtype=torch.long).view(-1)
+        else:
+            self.targets = torch.as_tensor(np.asarray(targets), dtype=torch.float32).view(-1, 1)
 
-    def __len__(self) -> int:
-        """TODO: retornar el número total de muestras."""
-        raise NotImplementedError("Completa CustomDataset.__len__()")
+    def __len__(self):
+        return len(self.features)
 
-    def __getitem__(self, idx: int) -> Union[torch.Tensor, Tuple[torch.Tensor, torch.Tensor]]:
-        """
-        TODO:
-        - Obtener x = self.features[idx]
-        - Si self.transform is not None: x = self.transform(x)
-        - Si self.targets is None: retornar x
-        - En otro caso: retornar (x, self.targets[idx])
-        """
-        raise NotImplementedError("Completa CustomDataset.__getitem__()")
-
+    def __getitem__(self, idx):
+        if self.targets is None:
+            return self.features[idx]
+        return self.features[idx], self.targets[idx]
