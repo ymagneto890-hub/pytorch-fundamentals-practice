@@ -7,7 +7,7 @@ La solución completa y funcional está guardada en `../Proyecto_Solucion/`.
 
 Ve completando los archivos en orden y lanza `python -m pytest` después de cada bloque para comprobar que tus soluciones pasan los tests:
 
-1. `src/data/transforms.py` — Validación anti-NaN y `DataNormalizer` (Semanas 1 y 3)
+1. `src/data/transforms.py` — Validación anti-NaN (para normalización usamos `StandardScaler` de `scikit-learn`) (Semanas 1 y 3)
 2. `src/data/dataset.py` — `TabularDataset` (`__init__`, `__len__`, `__getitem__`) (Semana 3)
 3. `src/data/datamodule.py` — Split reproducible + normalización sin *data leakage* + `DataLoader` (Semanas 2 y 3)
    - Comprueba con: `python -m pytest tests/test_dataset.py`

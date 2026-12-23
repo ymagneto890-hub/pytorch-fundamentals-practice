@@ -6,9 +6,11 @@ import numpy as np
 import pytest
 import torch
 
+from sklearn.preprocessing import StandardScaler
+
 from src.data.datamodule import TabularDataModule
 from src.data.dataset import TabularDataset
-from src.data.transforms import DataNormalizer, validate_tabular_arrays
+from src.data.transforms import validate_tabular_arrays
 
 
 def test_dataset_len_and_item_regression():
@@ -44,15 +46,15 @@ def test_validate_tabular_arrays_rejects_nans():
         validate_tabular_arrays(X, y)
 
 
-def test_normalizer_fit_transform_and_inverse():
+def test_standard_scaler_fit_transform_and_inverse():
     X = np.array([[10.0, 100.0], [20.0, 200.0], [30.0, 300.0]], dtype=np.float32)
-    norm = DataNormalizer()
-    X_scaled = norm.fit_transform(X)
+    scaler = StandardScaler()
+    X_scaled = scaler.fit_transform(X)
 
     assert np.allclose(X_scaled.mean(axis=0), 0.0, atol=1e-5)
     assert np.allclose(X_scaled.std(axis=0), 1.0, atol=1e-5)
 
-    X_recovered = norm.inverse_transform(X_scaled)
+    X_recovered = scaler.inverse_transform(X_scaled)
     assert np.allclose(X_recovered, X, atol=1e-4)
 
 

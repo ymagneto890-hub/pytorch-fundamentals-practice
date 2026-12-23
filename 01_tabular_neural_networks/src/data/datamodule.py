@@ -15,8 +15,9 @@ import pandas as pd
 import torch
 from torch.utils.data import DataLoader, Dataset, random_split
 
+from sklearn.preprocessing import StandardScaler
 from .dataset import TabularDataset
-from .transforms import DataNormalizer, validate_tabular_arrays
+from .transforms import validate_tabular_arrays
 
 
 class TabularDataModule:
@@ -47,7 +48,7 @@ class TabularDataModule:
         self.seed = seed
         self.normalize = normalize
 
-        self.normalizer: Optional[DataNormalizer] = None
+        self.scaler: Optional[StandardScaler] = None
         self.train_dataset: Optional[Dataset] = None
         self.val_dataset: Optional[Dataset] = None
         self.test_dataset: Optional[Dataset] = None
@@ -93,7 +94,7 @@ class TabularDataModule:
         2. Usar random_split(range(n_total), [n_train, n_val, n_test], generator=torch.Generator().manual_seed(self.seed)).
         3. Separar X_train/y_train, X_val/y_val, X_test/y_test usando los índices.
         4. Si self.normalize es True:
-           - Instanciar self.normalizer = DataNormalizer()
+           - Instanciar self.scaler = StandardScaler()
            - fit_transform SOLO en X_train, y transform en X_val y X_test.
         5. Guardar self.train_dataset, self.val_dataset y self.test_dataset como TabularDataset.
         """
