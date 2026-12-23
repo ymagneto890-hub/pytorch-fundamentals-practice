@@ -1,0 +1,35 @@
+# Configuración de Clasificación Binaria — Breast Cancer (PyTorch Fundamentals)
+
+project:
+  name: "breast_cancer_classification"
+  seed: 42
+  device: "auto" # "auto", "cuda" o "cpu"
+
+data:
+  raw_path: "data/raw/breast_cancer.csv"
+  target_column: "target"
+  task: "binary_classification"
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  batch_size: 32
+  normalize: true
+
+model:
+  type: "mlp" # "single_neuron" o "mlp"
+  hidden_dims: [64, 32]
+  out_features: 1
+  activation: "relu"
+  dropout_rate: 0.20
+  use_batch_norm: true
+
+training:
+  epochs: 40
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  loss_fn: "bce_logits"
+  optimizer: "adam"
+  early_stopping_patience: 10
+  checkpoint_dir: "checkpoints"
+  checkpoint_name: "cancer_mlp.pt"
+  figures_dir: "results/figures"

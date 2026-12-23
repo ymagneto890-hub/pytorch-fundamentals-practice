@@ -1,0 +1,35 @@
+# Configuración de Regresión — California Housing (PyTorch Fundamentals)
+
+project:
+  name: "california_housing_regression"
+  seed: 42
+  device: "auto" # "auto", "cuda" o "cpu"
+
+data:
+  raw_path: "data/raw/california_housing.csv"
+  target_column: "MedHouseVal"
+  task: "regression" # "regression", "binary_classification", "multiclass_classification"
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  batch_size: 64
+  normalize: true
+
+model:
+  type: "mlp" # "single_neuron" o "mlp"
+  hidden_dims: [128, 64, 32]
+  out_features: 1
+  activation: "relu" # "relu", "leaky_relu", "gelu", "tanh", "sigmoid"
+  dropout_rate: 0.15
+  use_batch_norm: true
+
+training:
+  epochs: 30
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  loss_fn: "mse" # "mse", "l1", "huber", "bce_logits", "cross_entropy"
+  optimizer: "adam" # "adam", "adamw", "sgd"
+  early_stopping_patience: 8
+  checkpoint_dir: "checkpoints"
+  checkpoint_name: "housing_mlp.pt"
+  figures_dir: "results/figures"
