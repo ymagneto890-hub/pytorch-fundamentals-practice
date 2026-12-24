@@ -41,16 +41,33 @@ class DataModule:
         return self.X.shape[1]
 
     def setup(self):
-        # TODO:
-        # 1. Calcula n_train, n_val, n_test y divide range(len(self.X)) con random_split + Generator(seed).
-        # 2. Separa X_tr/y_tr, X_va/y_va, X_te/y_te usando esos índices.
-        # 3. Si self.normalize: ajusta StandardScaler SOLO en X_tr y transforma los tres.
-        # 4. Crea self.train_dataset, self.val_dataset y self.test_dataset con CustomDataset.
-        raise NotImplementedError("Completa DataModule.setup()")
+        n = len(self.X)
+        n_train = int(n * self.train_ratio)
+        n_val = int(n * self.val_ratio)
+        n_test = n - n_train - n_val
+
+        gen = torch.Generator().manual_seed(self.seed)
+        tr_idx, va_idx, te_idx = random_split(range(n), [n_train, n_val, n_test], generator=gen)
+
+        X_tr, y_tr = self.X[list(tr_idx)], self.y[list(tr_idx)]
+        X_va, y_va = self.X[list(va_idx)], self.y[list(va_idx)]
+        X_te, y_te = self.X[list(te_idx)], self.y[list(te_idx)]
+
+        if self.normalize:
+            self.scaler = StandardScaler()
+            X_tr = self.scaler.fit_transform(X_tr)
+            X_va = self.scaler.transform(X_va)
+            X_te = self.scaler.transform(X_te)
+
+        self.train_dataset = CustomDataset(X_tr, y_tr, task=self.task)
+        self.val_dataset = CustomDataset(X_va, y_va, task=self.task)
+        self.test_dataset = CustomDataset(X_te, y_te, task=self.task)
 
     def get_dataloaders(self):
-        # TODO:
-        # 1. Si self.train_dataset es None, llama a self.setup().
-        # 2. Crea los 3 DataLoader con batch_size=self.batch_size (shuffle=True SOLO en train).
-        # 3. Retorna (train_loader, val_loader, test_loader).
-        raise NotImplementedError("Completa DataModule.get_dataloaders()")
+        if self.train_dataset is None:
+            self.setup()
+
+        train_loader = DataLoader(self.train_dataset, batch_size=self.batch_size, shuffle=True)
+        val_loader = DataLoader(self.val_dataset, batch_size=self.batch_size, shuffle=False)
+        test_loader = DataLoader(self.test_dataset, batch_size=self.batch_size, shuffle=False)
+        return train_loader, val_loader, test_loader
