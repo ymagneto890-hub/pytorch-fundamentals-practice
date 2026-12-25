@@ -14,15 +14,18 @@ import torch.nn as nn
 
 
 def get_loss_function(name: str) -> nn.Module:
-    """
-    TODO: Retornar la pérdida de PyTorch según `name`:
-    - 'mse' -> nn.MSELoss()
-    - 'l1' o 'mae' -> nn.L1Loss()
-    - 'huber' -> nn.SmoothL1Loss()
-    - 'cross_entropy' -> nn.CrossEntropyLoss()
-    - 'bce_logits' -> nn.BCEWithLogitsLoss()
-    """
-    raise NotImplementedError("Completa get_loss_function() en src/training/losses.py")
+    key = name.lower().strip()
+    losses = {
+        "mse": nn.MSELoss,
+        "l1": nn.L1Loss,
+        "mae": nn.L1Loss,
+        "huber": nn.SmoothL1Loss,
+        "cross_entropy": nn.CrossEntropyLoss,
+        "bce_logits": nn.BCEWithLogitsLoss,
+    }
+    if key not in losses:
+        raise ValueError(f"Loss '{name}' no soportada. Opciones: {list(losses.keys())}.")
+    return losses[key]()
 
 
 def get_optimizer(
@@ -31,8 +34,11 @@ def get_optimizer(
     learning_rate: float = 1e-3,
     weight_decay: float = 0.0,
 ) -> torch.optim.Optimizer:
-    """
-    TODO: Retornar torch.optim.Adam, AdamW o SGD (con momentum=0.9) pasando
-    model.parameters(), lr=learning_rate y weight_decay=weight_decay.
-    """
-    raise NotImplementedError("Completa get_optimizer() en src/training/losses.py")
+    key = name.lower().strip()
+    if key == "adam":
+        return torch.optim.Adam(model.parameters(), lr=learning_rate, weight_decay=weight_decay)
+    if key == "adamw":
+        return torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=weight_decay)
+    if key == "sgd":
+        return torch.optim.SGD(model.parameters(), lr=learning_rate, momentum=0.9, weight_decay=weight_decay)
+    raise ValueError(f"Optimizador '{name}' no soportado. Opciones: ['adam', 'adamw', 'sgd'].")

@@ -1,40 +1,32 @@
-"""
-EJERCICIO 6 — Red Neuronal Densa Multicapa (FlexibleMLP) (Semana 4).
+"""Red Neuronal Densa Multicapa (FlexibleMLP) — Semana 4."""
 
-DÓNDE CONSULTAR EN EL CURSO:
-- PyTorch-Fundamentals/Week4/Labs/Assignment/C1M4_Assignment.ipynb -> SimpleCNN
-"""
-
-from __future__ import annotations
-
-from typing import List
-
-import torch
 import torch.nn as nn
 
 from .blocks import LinearBlock
 
 
 class FlexibleMLP(nn.Module):
-    def __init__(
-        self,
-        in_features: int,
-        hidden_dims: List[int],
-        out_features: int = 1,
-        activation: str = "relu",
-        dropout_rate: float = 0.0,
-        use_batch_norm: bool = False,
-    ) -> None:
+    def __init__(self, in_features, hidden_dims, out_features=1, activation="relu", dropout_rate=0.0, use_batch_norm=False):
         super().__init__()
-        """
-        TODO:
-        1. Validar que hidden_dims no esté vacía (si está vacía, lanzar ValueError).
-        2. Iterar sobre hidden_dims creando instancias de LinearBlock y actualizar prev_dim.
-        3. Guardar self.feature_extractor = nn.Sequential(*blocks).
-        4. Crear self.head = nn.Linear(prev_dim, out_features).
-        """
-        raise NotImplementedError("Completa FlexibleMLP.__init__() en src/models/mlp.py")
+        if not hidden_dims:
+            raise ValueError("hidden_dims debe contener al menos una capa oculta (ej. [64, 32]).")
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        # TODO: pasar x por self.feature_extractor y luego por self.head
-        raise NotImplementedError("Completa FlexibleMLP.forward()")
+        blocks = []
+        prev_dim = in_features
+        for dim in hidden_dims:
+            blocks.append(
+                LinearBlock(
+                    in_features=prev_dim,
+                    out_features=dim,
+                    activation=activation,
+                    dropout_rate=dropout_rate,
+                    use_batch_norm=use_batch_norm,
+                )
+            )
+            prev_dim = dim
+
+        self.feature_extractor = nn.Sequential(*blocks)
+        self.head = nn.Linear(prev_dim, out_features)
+
+    def forward(self, x):
+        return self.head(self.feature_extractor(x))

@@ -13,32 +13,28 @@ import torch.nn as nn
 
 
 def get_activation(name: str) -> nn.Module:
-    """
-    TODO: Retornar instancia de activación según `name`:
-    'relu', 'leaky_relu', 'gelu', 'tanh', 'sigmoid'.
-    Lanzar ValueError si el nombre no es válido.
-    """
-    raise NotImplementedError("Completa get_activation() en src/models/blocks.py")
-
+    key = name.lower().strip()
+    activations = {
+        "relu": nn.ReLU,
+        "leaky_relu": nn.LeakyReLU,
+        "gelu": nn.GELU,
+        "tanh": nn.Tanh,
+        "sigmoid": nn.Sigmoid,
+    }
+    if key not in activations:
+        raise ValueError(f"Activación '{name}' no soportada. Opciones: {list(activations.keys())}.")
+    return activations[key]()
 
 class LinearBlock(nn.Module):
-    """
-    Empaqueta en nn.Sequential:
-    nn.Linear -> BatchNorm1d (opcional) -> Activación -> Dropout (opcional).
-    """
-
-    def __init__(
-        self,
-        in_features: int,
-        out_features: int,
-        activation: str = "relu",
-        dropout_rate: float = 0.0,
-        use_batch_norm: bool = False,
-    ) -> None:
+    def __init__(self, in_features, out_features, activation="relu", dropout_rate=0.0, use_batch_norm=False):
         super().__init__()
-        # TODO: construir la lista de capas y guardarla en self.block = nn.Sequential(*layers)
-        raise NotImplementedError("Completa LinearBlock.__init__() en src/models/blocks.py")
+        layers = [nn.Linear(in_features, out_features)]
+        if use_batch_norm:
+            layers.append(nn.BatchNorm1d(out_features))
+        layers.append(get_activation(activation))
+        if dropout_rate > 0:
+            layers.append(nn.Dropout(dropout_rate))
+        self.block = nn.Sequential(*layers)
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        # TODO: retornar self.block(x)
-        raise NotImplementedError("Completa LinearBlock.forward()")
+    def forward(self, x):
+        return self.block(x)
