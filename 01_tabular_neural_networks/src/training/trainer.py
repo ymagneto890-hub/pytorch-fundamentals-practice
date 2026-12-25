@@ -36,23 +36,44 @@ class Trainer:
         self.history: Dict[str, List[float]] = {"train_loss": [], "val_loss": []}
 
     def train_epoch(self, dataloader: DataLoader) -> float:
-        """
-        TODO:
-        1. Poner self.model.train().
-        2. Recorrer (x_batch, y_batch) en dataloader y moverlos a self.device.
-        3. optimizer.zero_grad() -> outputs = model(x_batch) -> loss = criterion(outputs, y_batch)
-           -> loss.backward() -> optimizer.step().
-        4. Acumular pérdida ponderada por batch_size y devolver la media total.
-        """
-        raise NotImplementedError("Completa Trainer.train_epoch() en src/training/trainer.py")
+        self.model.train()
+        running_loss = 0.0
+        total_samples = 0
+
+        for x_batch, y_batch in dataloader:
+            x_batch = x_batch.to(self.device)
+            y_batch = y_batch.to(self.device)
+
+            self.optimizer.zero_grad()
+            outputs = self.model(x_batch)
+            loss = self.criterion(outputs, y_batch)
+            loss.backward()
+            self.optimizer.step()
+
+            batch_size = x_batch.size(0)
+            running_loss += loss.item() * batch_size
+            total_samples += batch_size
+
+        return running_loss / max(total_samples, 1)
 
     def validate_epoch(self, dataloader: DataLoader) -> float:
-        """
-        TODO:
-        1. Poner self.model.eval() y usar `with torch.no_grad():`.
-        2. Calcular la pérdida media sobre todo el dataloader.
-        """
-        raise NotImplementedError("Completa Trainer.validate_epoch()")
+        self.model.eval()
+        running_loss = 0.0
+        total_samples = 0
+
+        with torch.no_grad():
+            for x_batch, y_batch in dataloader:
+                x_batch = x_batch.to(self.device)
+                y_batch = y_batch.to(self.device)
+
+                outputs = self.model(x_batch)
+                loss = self.criterion(outputs, y_batch)
+
+                batch_size = x_batch.size(0)
+                running_loss += loss.item() * batch_size
+                total_samples += batch_size
+
+        return running_loss / max(total_samples, 1)
 
     def fit(
         self,
@@ -62,26 +83,60 @@ class Trainer:
         patience: int = 10,
         verbose: bool = True,
     ) -> Dict[str, List[float]]:
-        """
-        TODO:
-        1. Por cada época llamar a train_epoch y validate_epoch y guardar en self.history.
-        2. Si val_loss mejora best_val_loss: actualizar contador y llamar a self.save_checkpoint().
-        3. Si no mejora durante `patience` épocas: detener (Early Stopping).
-        4. Al terminar, cargar el mejor checkpoint con self.load_checkpoint() y retornar self.history.
-        """
-        raise NotImplementedError("Completa Trainer.fit()")
+        best_val_loss = float("inf")
+        epochs_without_improvement = 0
+        self.history = {"train_loss": [], "val_loss": []}
+
+        for epoch in range(1, epochs + 1):
+            train_loss = self.train_epoch(train_loader)
+            val_loss = self.validate_epoch(val_loader)
+
+            self.history["train_loss"].append(train_loss)
+            self.history["val_loss"].append(val_loss)
+
+            if val_loss < best_val_loss:
+                best_val_loss = val_loss
+                epochs_without_improvement = 0
+                self.save_checkpoint(self.checkpoint_path)
+            else:
+                epochs_without_improvement += 1
+
+            if verbose and (epoch == 1 or epoch % 5 == 0 or epoch == epochs):
+                print(
+                    f"Epoch {epoch:03d}/{epochs:03d} | "
+                    f"train_loss={train_loss:.4f} | val_loss={val_loss:.4f}"
+                )
+
+            if patience > 0 and epochs_without_improvement >= patience:
+                if verbose:
+                    print(f"[Early Stopping] Sin mejora en {patience} épocas. Mejor val_loss={best_val_loss:.4f}")
+                break
+
+        if os.path.exists(self.checkpoint_path):
+            self.load_checkpoint(self.checkpoint_path)
+
+        return self.history
 
     def predict(self, dataloader: DataLoader) -> Tuple[np.ndarray, np.ndarray]:
-        """
-        TODO:
-        - En modo eval() y con torch.no_grad(), acumular y concatenar (y_true, y_pred) como np.ndarray.
-        """
-        raise NotImplementedError("Completa Trainer.predict()")
+        self.model.eval()
+        all_targets = []
+        all_outputs = []
+
+        with torch.no_grad():
+            for x_batch, y_batch in dataloader:
+                x_batch = x_batch.to(self.device)
+                outputs = self.model(x_batch)
+                all_outputs.append(outputs.cpu().numpy())
+                all_targets.append(y_batch.cpu().numpy())
+
+        return np.concatenate(all_targets, axis=0), np.concatenate(all_outputs, axis=0)
 
     def save_checkpoint(self, path: Optional[str] = None) -> None:
-        """TODO: crear directorio si no existe y guardar self.model.state_dict() con torch.save."""
-        raise NotImplementedError("Completa Trainer.save_checkpoint()")
+        target_path = path or self.checkpoint_path
+        os.makedirs(os.path.dirname(target_path) or ".", exist_ok=True)
+        torch.save(self.model.state_dict(), target_path)
 
     def load_checkpoint(self, path: Optional[str] = None) -> None:
-        """TODO: cargar pesos con torch.load(..., map_location=self.device, weights_only=True) y load_state_dict."""
-        raise NotImplementedError("Completa Trainer.load_checkpoint()")
+        target_path = path or self.checkpoint_path
+        state_dict = torch.load(target_path, map_location=self.device, weights_only=True)
+        self.model.load_state_dict(state_dict)
