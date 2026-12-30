@@ -19,10 +19,15 @@ from sklearn.metrics import (
 
 
 def calculate_regression_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> Dict[str, float]:
-    """
-    TODO: Calcular y retornar dict con claves: 'mse', 'rmse', 'mae', 'r2'.
-    """
-    raise NotImplementedError("Completa calculate_regression_metrics() en src/evaluation/metrics.py")
+    yt = np.asarray(y_true).reshape(-1)
+    yp = np.asarray(y_pred).reshape(-1)
+    mse = float(mean_squared_error(yt, yp))
+    return {
+        "mse": mse,
+        "rmse": float(np.sqrt(mse)),
+        "mae": float(mean_absolute_error(yt, yp)),
+        "r2": float(r2_score(yt, yp)),
+    }
 
 
 def calculate_classification_metrics(
@@ -31,10 +36,20 @@ def calculate_classification_metrics(
     task: str = "binary_classification",
     threshold: float = 0.5,
 ) -> Dict[str, float]:
-    """
-    TODO:
-    - En 'binary_classification': aplicar sigmoide a los logits y umbral >= threshold.
-    - En 'multiclass_classification': aplicar np.argmax(..., axis=1).
-    - Retornar dict con claves: 'accuracy', 'precision', 'recall', 'f1'.
-    """
-    raise NotImplementedError("Completa calculate_classification_metrics() en src/evaluation/metrics.py")
+    yt = np.asarray(y_true).reshape(-1).astype(int)
+    raw = np.asarray(y_logits_or_preds)
+
+    if task == "binary_classification":
+        probs = 1.0 / (1.0 + np.exp(-np.clip(raw.reshape(-1), -50.0, 50.0)))
+        yp = (probs >= threshold).astype(int)
+        average = "binary"
+    else:
+        yp = np.argmax(raw, axis=1) if raw.ndim > 1 else raw.reshape(-1).astype(int)
+        average = "macro"
+
+    return {
+        "accuracy": float(accuracy_score(yt, yp)),
+        "precision": float(precision_score(yt, yp, average=average, zero_division=0)),
+        "recall": float(recall_score(yt, yp, average=average, zero_division=0)),
+        "f1": float(f1_score(yt, yp, average=average, zero_division=0)),
+    }
